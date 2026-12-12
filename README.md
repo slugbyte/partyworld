@@ -1,7 +1,6 @@
-# party
+# lets party
 
-Vendored C source tarballs, published as GitHub releases.
-Generated from `manifest.json` by `./party.py`. Do not edit by hand.
+Git releases of 3rd party c source tarballs for personal projects.  
 
 ## Using a tarball
 
@@ -19,7 +18,7 @@ A published tarball is never changed, so a URL always serves the same bytes.
 
 ## Tarballs
 
-| File | File sha256 (not the Zig .hash) | Upstream |
+| File | File sha256 | Upstream |
 | --- | --- | --- |
 | [fontconfig-2.17.1.tar.xz](https://github.com/slugbyte/partyworld/releases/download/fontconfig-2.17.1/fontconfig-2.17.1.tar.xz) | `9f5cae93f4fffc1fbc05ae99cdfc708cd60dfd6612ffc0512827025c026fa541` | `https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.17.1/fontconfig-2.17.1.tar.xz` |
 | [freetype-2.14.1.tar.xz](https://github.com/slugbyte/partyworld/releases/download/freetype-2.14.1/freetype-2.14.1.tar.xz) | `32427e8c471ac095853212a37aef816c60b42052d4d9e48230bab3bdf2936ccc` | `https://downloads.sourceforge.net/project/freetype/freetype2/2.14.1/freetype-2.14.1.tar.xz` |
@@ -34,7 +33,3 @@ A published tarball is never changed, so a URL always serves the same bytes.
 | [libxml2-v2.15.2.tar.xz](https://github.com/slugbyte/partyworld/releases/download/libxml2-v2.15.2/libxml2-v2.15.2.tar.xz) | `dba9e1fff828278bd7ee879e5e36567c0bd537309da113593b69009c16865880` | `https://gitlab.gnome.org/GNOME/libxml2/-/archive/v2.15.2/libxml2-v2.15.2.tar.gz` |
 | [stb_image-2.29.tar.xz](https://github.com/slugbyte/partyworld/releases/download/stb_image-2.29/stb_image-2.29.tar.xz) | `de97c271fec34334d9513b5fa9ccc2558f05632804f6c183a954fe985215b706` | unknown |
 | [zlib-1.3.1.tar.xz](https://github.com/slugbyte/partyworld/releases/download/zlib-1.3.1/zlib-1.3.1.tar.xz) | `38ef96b8dfe510d42707d9c781877914792541133e1870841463bfa73f883e32` | `https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.xz` |
-
-## Maintaining
-
-Run `./party.py --help`.
