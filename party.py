@@ -132,7 +132,6 @@ class Asset:
 class Release:
     tag: str
     draft: bool
-    immutable: bool
     assets: Dict[str, Asset]
 
 
@@ -379,15 +378,15 @@ def fetch_releases() -> Dict[str, Release]:
                 assets[asset_name] = Asset(state, digest if isinstance(digest, str) and digest else None)
             if tag in releases:
                 raise PartyError(f"more than one release uses tag {tag} (a leftover draft?); ask the user to resolve it")
-            releases[tag] = Release(tag, draft, item.get("immutable") is True, assets)
+            releases[tag] = Release(tag, draft, assets)
     return releases
 
 
 def entry_state(entry: Entry, releases: Dict[str, Release]) -> str:
     """Return STATE_MISSING, STATE_DRAFT or STATE_RELEASED, or raise.
 
-    A published release is immutable, so anything wrong with one cannot be
-    repaired by party: it is an error to report, never something to redo.
+    Projects pin a published release by URL and hash, so party never changes
+    one: anything wrong with it is an error to report, never something to redo.
     """
     release = releases.get(entry.tag)
     if release is None:
@@ -401,8 +400,6 @@ def entry_state(entry: Entry, releases: Dict[str, Release]) -> str:
         raise PartyError(f"{entry.tag}: published asset is in state {asset.state!r}; ask the user")
     if asset.digest != entry.digest:
         raise PartyError(f"{entry.name}: remote {asset.digest} does not match manifest {entry.digest}; ask the user")
-    if not release.immutable:
-        raise PartyError(f"{entry.tag}: release is not immutable (repo setting off?); ask the user")
     return STATE_RELEASED
 
 
@@ -625,7 +622,7 @@ def command_drop(name_text: str) -> None:
             raise PartyError(f"{name} is not in manifest.json")
         state = entry_state(entry, fetch_releases())
         if state == STATE_RELEASED:
-            raise PartyError(f"{name} is released and immutable; released entries are never dropped")
+            raise PartyError(f"{name} is released; released entries are never dropped")
         if state == STATE_DRAFT:
             raise PartyError(f"{entry.tag} has a draft release on GitHub; ask the user to delete or finish it first")
         entries.remove(entry)
@@ -745,9 +742,9 @@ def release_notes(entry: Entry) -> str:
 def release_one(entry: Entry, release: Optional[Release], target: str) -> None:
     """Create or finish one release: draft, upload, verify, then publish.
 
-    Nothing is public until the digest is verified on the draft, and a
-    published release is immutable, so a mistake can only be fixed while it
-    is still a draft.
+    Nothing is public until the digest is verified on the draft, and party
+    never changes a published release, so a mistake can only be fixed while
+    it is still a draft.
     """
     with staging_dir(".release.") as staging_text:
         # Upload a private copy, verified now, so a file changed in tarball/
@@ -787,12 +784,12 @@ def release_one(entry: Entry, release: Optional[Release], target: str) -> None:
     def published(found: Optional[Release]) -> bool:
         # No raising here: GitHub may need a moment to show the final state,
         # so a not-yet-right answer is retried, not reported.
-        if found is None or found.draft or not found.immutable:
+        if found is None or found.draft:
             return False
         asset = found.assets.get(entry.name)
         return asset is not None and asset.state == "uploaded" and asset.digest == entry.digest
 
-    wait_for_release(entry, published, "the published, immutable release")
+    wait_for_release(entry, published, "the published release")
     print(f"[x] {entry.name}")
 
 
@@ -836,7 +833,7 @@ def write_readme(entries: List[Entry]) -> None:
     text = f"""\
 # party
 
-Vendored C source tarballs, published as immutable GitHub releases.
+Vendored C source tarballs, published as GitHub releases.
 Generated from `manifest.json` by `./party.py`. Do not edit by hand.
 
 ## Using a tarball
@@ -851,7 +848,7 @@ That writes `.url` and `.hash` into `build.zig.zon`. The sha256 below is
 the hash of the `.tar.xz` file itself, for checking a download. It is not
 the Zig `.hash`.
 
-Releases are immutable, so a URL always serves the same bytes.
+A published tarball is never changed, so a URL always serves the same bytes.
 
 ## Tarballs
 
@@ -878,7 +875,7 @@ def command_readme() -> None:
 HELP = """\
 Usage: ./party.py <command> [args]
   party (third-party vendor tarball manager): publishes the C source tarballs
-  that other projects vendor, as immutable GitHub releases on slugbyte/partyworld.
+  that other projects vendor, as GitHub releases on slugbyte/partyworld.
   Consumers put a release URL in build.zig.zon and pin it with zig's .hash.
 
   party never prompts and never reads stdin, so it is safe to run from scripts
@@ -898,14 +895,14 @@ Usage: ./party.py <command> [args]
     an unsorted or duplicate name is an error for every command.
     Each entry gets its own release, tagged with the name minus .tar.xz:
       zlib-1.3.1.tar.xz -> https://github.com/slugbyte/partyworld/releases/download/zlib-1.3.1/zlib-1.3.1.tar.xz
-    The repo has GitHub immutable releases on: once published, a release's
-    file and tag can never change or be deleted. New content always gets a
+    Projects pin releases by URL and hash, so once published, a release's
+    file and tag are never changed or deleted. New content always gets a
     new name (bump the version). Old entries stay, because projects pin them.
     release publishes in steps so mistakes are caught while still fixable:
     create a draft, upload, verify GitHub's sha256 of the upload, then
     publish. A draft is not public and counts as not released.
     Every command that reads GitHub checks each published release: its file
-    is uploaded, its sha256 matches the manifest, and it is immutable.
+    is uploaded and its sha256 matches the manifest.
     Anything wrong is an error; report it to the user, never "fix" it by
     editing the manifest.
     tarball/ holds local copies. It is gitignored, safe to delete, and

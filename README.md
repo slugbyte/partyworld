@@ -1,6 +1,6 @@
 # party
 
-Vendored C source tarballs, published as immutable GitHub releases.
+Vendored C source tarballs, published as GitHub releases.
 Generated from `manifest.json` by `./party.py`. Do not edit by hand.
 
 ## Using a tarball
@@ -15,7 +15,7 @@ That writes `.url` and `.hash` into `build.zig.zon`. The sha256 below is
 the hash of the `.tar.xz` file itself, for checking a download. It is not
 the Zig `.hash`.
 
-Releases are immutable, so a URL always serves the same bytes.
+A published tarball is never changed, so a URL always serves the same bytes.
 
 ## Tarballs
 
